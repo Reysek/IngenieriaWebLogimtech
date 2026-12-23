@@ -49,3 +49,16 @@ blood build --emit cdylib --target wasm32-unknown-unknown -o logimblood.wasm
 Blood es el lenguaje formal que compila. La Contrariedad es la base matemática. LogimTECH es el sistema que lo usa. Este repositorio es donde el lenguaje se reforma con la Contrariedad hasta ser lenguaje propio: representación, conservación, simetría, ecuaridad y optimización como leyes del código, no solo del cálculo.
 
 — Reysek Acosta, LogimTECH Sistemas Web
+
+## Arquitectura de búsqueda sellada — 23 de diciembre de 2026
+
+Sellada por Reysek Acosta: «Esa ya nunca se mueve, ya quedó.» No se cambia sin su palabra expresa.
+
+1. Sin filtro de colonia: lo que sirve al valuador es el inmueble y las calles aledañas con orientación y distancia.
+2. Una sola consulta por análisis, radio de 150 m, vialidades con nombre.
+3. Proxy propio en el servidor (`api/streets.php`): verifica sesión, token y cupo antes de buscar.
+4. Sin espejos en carrera y sin esperas largas: una consulta a Overpass con máximo de 10 segundos; si falla, respaldo de la API oficial de OpenStreetMap, máximo 10 segundos.
+5. Caché propia de 30 días por zona: la búsqueda repetida responde desde el servidor, sin salir a internet.
+6. La lógica geométrica vive en LogimBlood: distancia, rumbo, orientación, punto más cercano y distancia al segmento de cada calle.
+7. JavaScript solo pide, dibuja el mapa y redacta; si el núcleo no carga, el respaldo en JavaScript mantiene el análisis.
+8. El cupo se verifica antes y se descuenta después de un análisis exitoso.
