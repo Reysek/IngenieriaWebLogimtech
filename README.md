@@ -2,9 +2,9 @@
 
 Lenguaje y núcleo propio de LogimTECH Sistemas Web, reformado con la Contrariedad de Reysek Acosta (Edwin M. Acosta A., Tecámac, Estado de México).
 
-## Colaborador citado
+## Contribuidor de la base de código
 
-Este proyecto se construye sobre **Blood**, el lenguaje de sistemas de **Anomaly** (el equipo de OpenCode), citado aquí como colaborador y base formal:
+Este proyecto se construye sobre **Blood**, el lenguaje de sistemas de **Anomaly** (el equipo de OpenCode), citado aquí como contribuidor de la base de código:
 
 - Repositorio original: https://github.com/anomalyco/blood
 - Licencia: MIT, Copyright (c) 2026 Anomaly. El aviso completo vive en `LICENSE`.
