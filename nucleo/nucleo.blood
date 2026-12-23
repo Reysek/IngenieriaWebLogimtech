@@ -1,0 +1,136 @@
+namespace logimtech
+
+fn rad(grados: f64) -> f64 { grados * 3.141592653589793 / 180.0 }
+
+@export("distancia_m")
+pub fn distancia_m(lat1: f64, lon1: f64, lat2: f64, lon2: f64) -> f64 {
+    let dlat = rad(lat2 - lat1)
+    let dlon = rad(lon2 - lon1)
+    let a = std.f64.sin(dlat / 2.0) * std.f64.sin(dlat / 2.0)
+        + std.f64.cos(rad(lat1)) * std.f64.cos(rad(lat2))
+        * std.f64.sin(dlon / 2.0) * std.f64.sin(dlon / 2.0)
+    2.0 * 6371000.0 * std.f64.asin(std.f64.sqrt(a))
+}
+
+@export("rumbo_grados")
+pub fn rumbo_grados(lat1: f64, lon1: f64, lat2: f64, lon2: f64) -> f64 {
+    let dlon = rad(lon2 - lon1)
+    let y = std.f64.sin(dlon) * std.f64.cos(rad(lat2))
+    let x = std.f64.cos(rad(lat1)) * std.f64.sin(rad(lat2))
+        - std.f64.sin(rad(lat1)) * std.f64.cos(rad(lat2)) * std.f64.cos(dlon)
+    let grados = std.f64.atan2(y, x) * 180.0 / 3.141592653589793
+    if grados < 0.0 { grados + 360.0 } else { grados }
+}
+
+@export("orientacion")
+pub fn orientacion(rumbo: f64) -> u64 {
+    let sector = ((rumbo + 22.5) / 45.0).to_u64()
+    sector % 8
+}
+
+@export("dentro_de_radio")
+pub fn dentro_de_radio(distancia: f64, radio: f64) -> u64 {
+    if distancia <= radio { 1 } else { 0 }
+}
+
+@export("tipo_predio")
+pub fn tipo_predio(lados: u64) -> u64 {
+    let cuenta = (lados & 1) + ((lados >> 1) & 1) + ((lados >> 2) & 1) + ((lados >> 3) & 1)
+    if cuenta == 0 {
+        0
+    } else if cuenta == 1 {
+        1
+    } else if lados == 5 || lados == 10 {
+        3
+    } else if cuenta == 2 {
+        2
+    } else {
+        4
+    }
+}
+
+test "distancia de un punto a si mismo es cero" {
+    assert distancia_m(19.7754, -99.01922, 19.7754, -99.01922) == 0.0
+}
+
+test "una milesima de grado al norte son unos 111 metros" {
+    let d = distancia_m(19.7754, -99.01922, 19.7764, -99.01922)
+    assert d > 111.0 && d < 112.0
+}
+
+test "rumbo al norte es cero y al este es noventa" {
+    assert rumbo_grados(19.7754, -99.01922, 19.7854, -99.01922) < 0.001
+    let este = rumbo_grados(19.7754, -99.01922, 19.7754, -99.00922)
+    assert este > 89.9 && este < 90.1
+}
+
+test "orientacion por sectores" {
+    assert orientacion(0.0) == 0
+    assert orientacion(45.0) == 1
+    assert orientacion(90.0) == 2
+    assert orientacion(180.0) == 4
+    assert orientacion(359.0) == 0
+}
+
+test "tipo de predio por lados con vialidad" {
+    assert tipo_predio(0) == 0
+    assert tipo_predio(1) == 1
+    assert tipo_predio(3) == 2
+    assert tipo_predio(5) == 3
+    assert tipo_predio(15) == 4
+}
+
+test "todo rumbo cae entre cero y trescientos sesenta" (seed: u64, mut random: std.Tape) {
+    let lat1 = random.pick(1700).to_f64() / 10.0 - 85.0
+    let lon1 = random.pick(3500).to_f64() / 10.0 - 175.0
+    let lat2 = random.pick(1700).to_f64() / 10.0 - 85.0
+    let lon2 = random.pick(3500).to_f64() / 10.0 - 175.0
+    let r = rumbo_grados(lat1, lon1, lat2, lon2)
+    assert r >= 0.0 && r < 360.0
+    assert distancia_m(lat1, lon1, lat2, lon2) >= 0.0
+}
+
+@export("kappa")
+pub fn kappa(a: f64) -> f64 {
+    let abs_a = if a < 0.0 { 0.0 - a } else { a }
+    a / (1.0 + abs_a)
+}
+
+@export("kappa2")
+pub fn kappa2(a: f64) -> f64 {
+    kappa(kappa(a))
+}
+
+@export("prensa")
+pub fn prensa(a: f64, veces: u64) -> f64 {
+    let valor = a
+    let i: u64 = 0
+    while i < veces {
+        valor = kappa(valor)
+        i = i + 1
+    }
+    valor
+}
+
+test "kappa respeta limites y signo" {
+    assert kappa(0.0) == 0.0
+    assert kappa(1.0) == 0.5
+    assert kappa(0.0 - 1.0) == 0.0 - 0.5
+    assert kappa(1000000.0) < 1.0
+    assert kappa(1000000.0) > 0.999
+}
+
+test "kappa compuesto y prensa convergen a cero" {
+    assert kappa2(1.0) > 0.333 && kappa2(1.0) < 0.334
+    let p = prensa(1000.0, 30)
+    assert p > 0.0 && p < 0.04
+    assert prensa(5.0, 0) == 5.0
+}
+
+test "kappa nunca sale del intervalo abierto" (seed: u64, mut random: std.Tape) {
+    let a = random.pick(2000000).to_f64() - 1000000.0
+    let k = kappa(a)
+    assert k > 0.0 - 1.0 && k < 1.0
+}
+
+pub fn main() -> u8 { 0 }

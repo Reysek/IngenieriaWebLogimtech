@@ -1,0 +1,6 @@
+Package {
+    name: "logimtech"
+    version: "0.1.0"
+    entry: "logimtech.main"
+    ffi: Ffi { symbols: ["distancia_m", "rumbo_grados", "orientacion", "dentro_de_radio", "tipo_predio", "kappa", "kappa2", "prensa"] }
+}
