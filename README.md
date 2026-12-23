@@ -1,6 +1,6 @@
-# Ingeniería Web LogimTECH
+# LogimBlood — Ingeniería Web LogimTECH
 
-Lenguaje y núcleo propio de LogimTECH Sistemas Web, reformado con la Contrariedad de Reysek Acosta (Edwin M. Acosta A., Tecámac, Estado de México).
+**LogimBlood** es el lenguaje y núcleo propio de LogimTECH Sistemas Web, reformado con la Contrariedad de Reysek Acosta (Edwin M. Acosta A., Tecámac, Estado de México).
 
 ## Contribuidor de la base de código
 
@@ -14,14 +14,14 @@ Sobre esa base, LogimTECH reforma el lenguaje con la **Contrariedad**: la prensa
 
 ## El núcleo
 
-`nucleo/` es el paquete LogimTECH en Blood (`namespace logimtech`):
+`nucleo/` es el paquete LogimBlood (`namespace logimblood`):
 
 - `kappa(a) = a / (1 + |a|)` — la prensa abstracta. Imagen en el intervalo abierto (-1, 1), respeta límites y signo.
 - `kappa2(a) = kappa(kappa(a))` — la forma meta κ∘κ.
 - `prensa(a, veces)` — iteración de la prensa hacia κ_ω = 0.
 - Geometría de valuación inmobiliaria: `distancia_m`, `rumbo_grados`, `orientacion`, `dentro_de_radio`, `tipo_predio`.
 - 9 tests verdes, incluidos tests de propiedad: kappa nunca sale de (-1, 1) y todo rumbo cae en [0, 360).
-- `logimtech-nucleo.wasm` (11,000 bytes): el núcleo compilado a WebAssembly.
+- `logimblood.wasm` (11,000 bytes): el núcleo LogimBlood compilado a WebAssembly.
 
 ## En producción
 
@@ -41,7 +41,7 @@ Requiere Blood 0.0.20 o compatible.
 cd nucleo
 blood check
 blood test
-blood build --emit cdylib --target wasm32-unknown-unknown -o logimtech-nucleo.wasm
+blood build --emit cdylib --target wasm32-unknown-unknown -o logimblood.wasm
 ```
 
 ## Dirección
