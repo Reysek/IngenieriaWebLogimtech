@@ -1,6 +1,6 @@
 Package {
     name: "logimblood"
-    version: "0.2.0"
+    version: "0.3.0"
     entry: "logimblood.main"
-    ffi: Ffi { symbols: ["distancia_m", "rumbo_grados", "orientacion", "dentro_de_radio", "tipo_predio", "kappa", "kappa2", "prensa"] }
+    ffi: Ffi { symbols: ["distancia_m", "rumbo_grados", "orientacion", "dentro_de_radio", "tipo_predio", "kappa", "kappa2", "prensa", "punto_cercano_lat", "punto_cercano_lon", "distancia_segmento_m"] }
 }

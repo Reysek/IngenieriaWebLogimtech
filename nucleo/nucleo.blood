@@ -133,4 +133,42 @@ test "kappa nunca sale del intervalo abierto" (seed: u64, mut random: std.Tape) 
     assert k > 0.0 - 1.0 && k < 1.0
 }
 
+fn proyeccion_segmento(lat: f64, lon: f64, lat1: f64, lon1: f64, lat2: f64, lon2: f64) -> f64 {
+    let dx = lon2 - lon1
+    let dy = lat2 - lat1
+    let largo2 = dx * dx + dy * dy
+    if largo2 == 0.0 {
+        0.0
+    } else {
+        let t = ((lon - lon1) * dx + (lat - lat1) * dy) / largo2
+        if t < 0.0 { 0.0 } else if t > 1.0 { 1.0 } else { t }
+    }
+}
+
+@export("punto_cercano_lat")
+pub fn punto_cercano_lat(lat: f64, lon: f64, lat1: f64, lon1: f64, lat2: f64, lon2: f64) -> f64 {
+    lat1 + proyeccion_segmento(lat, lon, lat1, lon1, lat2, lon2) * (lat2 - lat1)
+}
+
+@export("punto_cercano_lon")
+pub fn punto_cercano_lon(lat: f64, lon: f64, lat1: f64, lon1: f64, lat2: f64, lon2: f64) -> f64 {
+    lon1 + proyeccion_segmento(lat, lon, lat1, lon1, lat2, lon2) * (lon2 - lon1)
+}
+
+@export("distancia_segmento_m")
+pub fn distancia_segmento_m(lat: f64, lon: f64, lat1: f64, lon1: f64, lat2: f64, lon2: f64) -> f64 {
+    distancia_m(lat, lon,
+        punto_cercano_lat(lat, lon, lat1, lon1, lat2, lon2),
+        punto_cercano_lon(lat, lon, lat1, lon1, lat2, lon2))
+}
+
+test "punto cercano cae dentro del segmento" {
+    let la = punto_cercano_lat(19.7754, -99.01922, 19.7764, -99.02022, 19.7764, -99.01822)
+    let lo = punto_cercano_lon(19.7754, -99.01922, 19.7764, -99.02022, 19.7764, -99.01822)
+    assert la > 19.7763 && la < 19.7765
+    assert lo > -99.0193 && lo < -99.0191
+    let d = distancia_segmento_m(19.7754, -99.01922, 19.7764, -99.02022, 19.7764, -99.01822)
+    assert d > 111.0 && d < 112.0
+}
+
 pub fn main() -> u8 { 0 }
