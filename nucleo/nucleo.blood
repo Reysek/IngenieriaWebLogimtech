@@ -1,4 +1,4 @@
-namespace logimtech
+namespace logimblood
 
 fn rad(grados: f64) -> f64 { grados * 3.141592653589793 / 180.0 }
 
